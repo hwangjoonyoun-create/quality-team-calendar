@@ -83,12 +83,12 @@
 .mode-switch button{border:0;border-radius:inherit;background:transparent;color:white;padding:5px 11px;min-height:26px;font-size:.8125rem;line-height:1.2;white-space:nowrap}
 .mode-switch button[aria-pressed=true]{color:var(--navy);background:#fff}
 .mode-switch button:focus-visible{outline-color:#fff}
-@media(max-width:690px){.top{margin-top:9px}.top-inner{height:45px;gap:8px}.month-head{padding-block:8px}}
+@media(max-width:690px){.top{--banner-top-space:18px;padding-top:var(--banner-top-space)}.top-inner{height:45px;gap:8px}.month-head{padding-block:8px}}
 @media(max-width:355px){.mode-switch button{padding-inline:7px}}
 /* Keep iPhone's home-screen status area separate from the scrolling calendar. */
 @media(display-mode:standalone){
   body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-  .top{flex:none;padding-top:env(safe-area-inset-top,0px);background:#112747}
+  .top{flex:none;padding-top:calc(env(safe-area-inset-top,0px) + var(--banner-top-space,0px));background:#112747}
   .top-inner{padding-left:max(13px,env(safe-area-inset-left));padding-right:max(13px,env(safe-area-inset-right))}
   .top-inner::before{display:none}
   .shell{min-height:0;flex:1;overflow:auto;overscroll-behavior-y:contain;padding-bottom:max(31px,env(safe-area-inset-bottom))}
