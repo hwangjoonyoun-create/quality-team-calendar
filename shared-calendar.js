@@ -7,6 +7,16 @@ const connectPanel = byId('connect-panel');
 const connectionStatus = byId('connect-status');
 const retry = byId('connect-retry');
 
+const refresh = document.createElement('button');
+refresh.type = 'button';
+refresh.className = 'button icon';
+refresh.textContent = '↻';
+refresh.title = '새로고침';
+refresh.setAttribute('aria-label','새로고침');
+refresh.style.flexShrink = '0';
+refresh.disabled = true;
+byId('edit-mode').parentElement.after(refresh);
+
 let client;
 let revision;
 let confirmed;
@@ -15,6 +25,7 @@ let reading = false;
 let generation = 0;
 
 function lockCalendar(locked) {
+  refresh.disabled = locked || reading;
   mainPage.inert = locked;
   byId('members').inert = locked;
   byId('popup').inert = locked;
@@ -27,11 +38,16 @@ function showConnection(message, canRetry = false) {
 }
 
 function showCalendar(row) {
+  const firstLoad = mainPage.hidden;
   confirmed = structuredClone(row.data);
   revision = row.revision;
   calendarBridge.replaceSharedState(row.data);
   mainPage.hidden = false;
   connectPanel.hidden = true;
+  if (firstLoad && window.matchMedia('(max-width: 690px), (pointer: coarse)').matches) {
+    byId('grid').querySelector('[aria-current="date"]')
+      ?.scrollIntoView({block:'center',inline:'center'});
+  }
 }
 
 async function fetchCalendar() {
@@ -40,20 +56,28 @@ async function fetchCalendar() {
   return data;
 }
 
-async function syncCalendar() {
-  if (!client || saving || reading || calendarBridge.hasOpenEditor()) return;
+async function syncCalendar(manual = false) {
+  if (!client || saving || reading) return;
+  if (calendarBridge.hasOpenEditor()) {
+    if (manual) calendarBridge.notice('편집 창을 닫은 뒤 새로고침해 주세요.');
+    return;
+  }
   const requestGeneration = generation;
   reading = true;
   retry.disabled = true;
+  refresh.disabled = true;
   try {
     const row = await fetchCalendar();
-    if (generation === requestGeneration && !calendarBridge.hasOpenEditor() && row.revision !== revision) {
-      showCalendar(row);
+    if (generation === requestGeneration && !calendarBridge.hasOpenEditor()) {
+      if (row.revision !== revision) showCalendar(row);
+      if (manual) calendarBridge.notice('최신 일정을 확인했습니다.');
     }
   } catch {
     if (revision === undefined) showConnection('공동 일정을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.',true);
+    else if (manual) calendarBridge.notice('새로고침에 실패했습니다. 다시 시도해 주세요.');
   } finally {
     reading = false;
+    refresh.disabled = saving;
     retry.disabled = false;
   }
 }
@@ -104,7 +128,8 @@ function start() {
   client = window.supabase.createClient(projectUrl.origin,config.publishableKey,{
     auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},
   });
-  retry.addEventListener('click',syncCalendar);
+  retry.addEventListener('click',()=>syncCalendar());
+  refresh.addEventListener('click',()=>syncCalendar(true));
   syncCalendar();
   setInterval(()=>{ if (!document.hidden) syncCalendar(); },15000);
   document.addEventListener('visibilitychange',()=>{ if (!document.hidden) syncCalendar(); });
