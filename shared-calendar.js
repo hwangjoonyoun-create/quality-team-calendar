@@ -105,6 +105,44 @@ window.qualityCalendarShared = {
   },
 };
 
+function enablePullToRefresh() {
+  let origin;
+  const threshold = 70;
+  const atTop = () => mainPage.scrollTop <= 0 && window.scrollY <= 0;
+
+  mainPage.addEventListener('touchstart', event => {
+    origin = undefined;
+    if (event.touches.length !== 1 || !atTop() ||
+        event.target.closest('button, input, select, textarea')) return;
+    const {clientX,clientY} = event.touches[0];
+    origin = {clientX,clientY};
+  }, {passive:true});
+
+  mainPage.addEventListener('touchmove', event => {
+    if (!origin) return;
+    const {clientX,clientY} = event.touches[0];
+    const vertical = clientY - origin.clientY;
+    const horizontal = Math.abs(clientX - origin.clientX);
+    if (event.touches.length !== 1 || vertical < -10 ||
+        (horizontal > 12 && horizontal > vertical) || !atTop()) {
+      origin = undefined;
+      return;
+    }
+    if (vertical > 10 && vertical > horizontal && event.cancelable) event.preventDefault();
+  }, {passive:false});
+
+  mainPage.addEventListener('touchend', event => {
+    const start = origin;
+    origin = undefined;
+    if (!start || !atTop()) return;
+    const {clientX,clientY} = event.changedTouches[0];
+    const distance = clientY - start.clientY;
+    if (distance >= threshold && distance > Math.abs(clientX - start.clientX)) syncCalendar(true);
+  }, {passive:true});
+
+  mainPage.addEventListener('touchcancel', () => { origin = undefined; }, {passive:true});
+}
+
 function start() {
   const config = window.qualitySupabaseConfig;
   let projectUrl;
@@ -122,6 +160,7 @@ function start() {
   });
   retry.addEventListener('click',()=>syncCalendar());
   refresh.addEventListener('click',()=>syncCalendar(true));
+  enablePullToRefresh();
   syncCalendar();
   setInterval(()=>{ if (!document.hidden) syncCalendar(); },15000);
   document.addEventListener('visibilitychange',()=>{ if (!document.hidden) syncCalendar(); });

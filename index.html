@@ -83,10 +83,10 @@
 .mode-switch button{border:0;border-radius:inherit;background:transparent;color:white;padding:5px 11px;min-height:26px;font-size:.8125rem;line-height:1.2;white-space:nowrap}
 .mode-switch button[aria-pressed=true]{color:var(--navy);background:#fff}
 .mode-switch button:focus-visible,.refresh-button:focus-visible{outline-color:#fff}
-.refresh-button{appearance:none;display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border:1px solid #ffffff40;border-radius:8px;background:#ffffff24;color:white;cursor:pointer}
+.refresh-button{appearance:none;display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border:1px solid #7698c3;border-radius:8px;background:#193d6b;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .refresh-button svg{display:block;width:18px;height:18px}
 .refresh-button:disabled{opacity:.55;cursor:wait}
-@media(hover:hover){.refresh-button:enabled:hover{background:#ffffff45}}
+@media(hover:hover){.refresh-button:enabled:hover{background:#285786}}
 @media(max-width:365px){.brand-en{display:none}}
 @media(max-width:690px){.top{--banner-top-space:18px;padding-top:var(--banner-top-space)}.top-inner{height:45px;gap:8px}.month-head{padding-block:8px}}
 @media(max-width:355px){.mode-switch button{padding-inline:7px}}
@@ -111,6 +111,6 @@
   <section class="popup" id="popup" role="dialog" aria-labelledby="popup-title" hidden><div class="popup-head"><h2 id="popup-title"></h2><button class="close" id="close-popup" type="button" aria-label="닫기">×</button></div><form class="fields" id="event-form"><div class="event-fields"><label class="field">일정 종류<select id="type" required></select></label><label class="field" id="detail-field" hidden><span id="detail-label"></span><input id="detail" type="text" maxlength="60" autocomplete="off"></label></div><div class="actions"><button class="button secondary-add" type="button" id="another-event" hidden>다른 일정 입력</button><button class="button danger" type="button" id="delete-event" hidden>삭제</button><button class="button primary" id="save-event" type="submit">저장</button></div></form></section>
   <dialog class="modal" id="members" aria-labelledby="members-title"><div class="popup-head"><h2 id="members-title">팀원 관리</h2><button class="close" id="close-members" type="button" aria-label="닫기">×</button></div><div id="member-rows"></div><form class="add-member" id="member-form"><label class="field">팀원 이름<input id="member-name" maxlength="22" required autocomplete="off"></label><label class="field">배경색<select id="member-color" class="tint-select"></select></label><button class="button primary" type="submit">추가</button></form></dialog>
   <div class="status" role="status" id="status" hidden></div>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="supabase-config.js" defer></script><script src="calendar.js?v=2" defer></script><script src="shared-calendar.js?v=4" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="supabase-config.js" defer></script><script src="calendar.js?v=2" defer></script><script src="shared-calendar.js?v=5" defer></script>
 </body>
 </html>
