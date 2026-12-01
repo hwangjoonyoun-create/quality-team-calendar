@@ -7,15 +7,7 @@ const connectPanel = byId('connect-panel');
 const connectionStatus = byId('connect-status');
 const retry = byId('connect-retry');
 
-const refresh = document.createElement('button');
-refresh.type = 'button';
-refresh.className = 'button icon';
-refresh.textContent = '↻';
-refresh.title = '새로고침';
-refresh.setAttribute('aria-label','새로고침');
-refresh.style.flexShrink = '0';
-refresh.disabled = true;
-byId('edit-mode').parentElement.after(refresh);
+const refresh = byId('refresh-calendar');
 
 let client;
 let revision;
